@@ -285,7 +285,11 @@ export default function GerarMissa() {
   const totalSlides = analise
     ? analise.itens.filter((i) => i.noRito !== false && !ocultos.has(i.marcador)).reduce((acc, i) => acc + i.slides.length, 0)
     : 0;
-  const alterado = leitura && (leitura.correcoes.length > 0 || edicoes.size > 0);
+  /** A letra editada difere da do arquivo? (Só abrir o editor não conta.) */
+  const foiEditado = (marcador) =>
+    edicoes.has(marcador) &&
+    JSON.stringify(linhasParaBlocos(edicoes.get(marcador))) !== JSON.stringify(leitura.cantos.get(marcador)?.blocos ?? []);
+  const alterado = leitura && (leitura.correcoes.length > 0 || [...edicoes.keys()].some(foiEditado));
 
   return (
     <div className="gm-container">
@@ -340,7 +344,7 @@ export default function GerarMissa() {
                 const marcavel = item.noRito === true;
                 const incluido = marcavel && !ocultos.has(item.marcador);
                 const emEdicao = editando.has(item.marcador);
-                const editado = edicoes.has(item.marcador);
+                const editado = foiEditado(item.marcador);
                 const status = item.noRito === false
                   ? 'não está no modelo — não entra'
                   : !item.slides.length
