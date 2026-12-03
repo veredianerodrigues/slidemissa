@@ -1,0 +1,92 @@
+import { describe, expect, it } from 'vitest';
+import { lerCantos, slidesDoCanto, type Canto } from './cantos';
+import type { Paragrafo } from './docx';
+
+/** Monta parágrafos a partir de um texto: linha vazia = parágrafo vazio, `*` = negrito. */
+const doc = (texto: string): Paragrafo[] =>
+  texto.split('\n').map((l) => (l.trim() ? { linhas: [l.replace(/^\* /, '')], bold: l.startsWith('* ') } : { linhas: [], bold: false }));
+
+const textos = (slides: { texto: string; bold: boolean }[][]) =>
+  slides.map((s) => s.map((l) => (l.bold ? '* ' : '') + l.texto));
+
+describe('lerCantos', () => {
+  it('separa os cantos pelos marcadores e os blocos pelas linhas em branco', () => {
+    const { cantos, apontamentos } = lerCantos(doc([
+      'CANTO DE ENTRADA', '', 'Verso 1', 'Verso 2', '', '* Coro', '', 'CANTO FINAL', '', '* Ide em paz',
+    ].join('\n')));
+    expect([...cantos.keys()]).toEqual(['CANTO DE ENTRADA', 'CANTO FINAL']);
+    expect(cantos.get('CANTO DE ENTRADA')!.blocos).toHaveLength(2);
+    expect(apontamentos).toEqual([]);
+  });
+
+  it('marcador fora do padrão é erro; a letra dele é conferida como desse canto, não do anterior', () => {
+    const { cantos, apontamentos } = lerCantos(doc('CANTO DE ENTRADA\nVerso\n\nCanto de Comunhão\nOUTRO VERSO'));
+    expect(apontamentos).toContainEqual(expect.objectContaining({
+      gravidade: 'erro', canto: 'CANTO DE COMUNHÃO', trecho: 'Canto de Comunhão',
+    }));
+    expect(apontamentos).toContainEqual(expect.objectContaining({ canto: 'CANTO DE COMUNHÃO', trecho: 'OUTRO VERSO' }));
+    expect(cantos.get('CANTO DE ENTRADA')!.blocos.flat().map((l) => l.texto)).toEqual(['Verso']);
+  });
+
+  it('Cordeiro de Deus é erro e o texto dele não entra no canto anterior', () => {
+    const { cantos, apontamentos } = lerCantos(doc('CANTO SANTO\nSanto, santo\n\nCORDEIRO DE DEUS\nCordeiro\n\nCANTO FINAL\nIde'));
+    expect(apontamentos.some((a) => a.gravidade === 'erro' && /Cordeiro/.test(a.mensagem))).toBe(true);
+    expect(cantos.get('CANTO SANTO')!.blocos.flat().map((l) => l.texto)).toEqual(['Santo, santo']);
+    expect(cantos.get('CANTO FINAL')!.blocos.flat().map((l) => l.texto)).toEqual(['Ide']);
+  });
+
+  it('marcador repetido é erro; texto antes do primeiro marcador é aviso', () => {
+    const { apontamentos } = lerCantos(doc('Missa do 1º domingo\n\nCANTO FINAL\nA\n\nCANTO FINAL\nB'));
+    expect(apontamentos.map((a) => a.gravidade).sort()).toEqual(['aviso', 'erro']);
+  });
+
+  it('arquivo sem nenhum marcador é erro', () => {
+    expect(lerCantos(doc('Só letra\nsem marcador')).apontamentos.map((a) => a.gravidade)).toContain('erro');
+  });
+
+  it.each([
+    ['1. Eu venho, Senhor', /Numeração/],
+    ['Refrão: Eu venho', /Numeração/],
+    ['EU VENHO, SENHOR', /maiúsculas/],
+    ['Eu venho,  Senhor', /Espaços duplos/],
+    ['Eu venho, Senhor 2x', /Repetição/],
+    ['Eu venho, Senhor bis', /Repetição/],
+    ['Eu venho & Senhor', /Caractere especial/],
+    ['Eu venho, Senhor, à tua casa trazendo a vida inteira e o coração', /caracteres/],
+  ])('aponta "%s"', (verso, regra) => {
+    const { apontamentos } = lerCantos(doc(`CANTO DE ENTRADA\n${verso}`));
+    expect(apontamentos.map((a) => a.mensagem)).toContainEqual(expect.stringMatching(regra));
+    expect(apontamentos.every((a) => a.gravidade === 'aviso')).toBe(true);
+  });
+
+  it('não aponta versos no padrão', () => {
+    const { apontamentos } = lerCantos(doc('CANTO DE ENTRADA\nEu venho, Senhor, à tua casa (2x)\nVem, Senhor! (Bis)\n\n* Ó Deus, “bendito” seja – amém…'));
+    expect(apontamentos).toEqual([]);
+  });
+
+  it('estrofe e refrão sem linha em branco entre eles é aviso (exceto no Ato Penitencial)', () => {
+    expect(lerCantos(doc('CANTO DE ENTRADA\nVerso da estrofe\n* Verso do coro')).apontamentos).toHaveLength(1);
+    expect(lerCantos(doc('CANTO DO ATO PENITENCIAL\nSenhor, que viestes salvar\n* Senhor, tende piedade de nós')).apontamentos).toEqual([]);
+  });
+});
+
+describe('slidesDoCanto', () => {
+  const canto = (marcador: Canto['marcador'], texto: string) => lerCantos(doc(`${marcador}\n${texto}`)).cantos.get(marcador)!;
+
+  it('até dois versos por slide; bloco ímpar termina com um verso só', () => {
+    expect(textos(slidesDoCanto(canto('CANTO DE ENTRADA', 'A\nB\nC\n\n* R1\n* R2')))).toEqual([
+      ['A', 'B'], ['C'], ['* R1', '* R2'],
+    ]);
+  });
+
+  it('estrofe e refrão não dividem o mesmo slide', () => {
+    expect(textos(slidesDoCanto(canto('CANTO DE ENTRADA', 'A\n* R1\n* R2')))).toEqual([['A'], ['* R1', '* R2']]);
+  });
+
+  it('no Ato Penitencial, invocação e resposta ficam juntas', () => {
+    expect(textos(slidesDoCanto(canto('CANTO DO ATO PENITENCIAL', 'Senhor, que viestes\n* Tende piedade\n\nCristo, que viestes\n* Tende piedade')))).toEqual([
+      ['Senhor, que viestes', '* Tende piedade'],
+      ['Cristo, que viestes', '* Tende piedade'],
+    ]);
+  });
+});
