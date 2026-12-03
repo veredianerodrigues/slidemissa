@@ -21,6 +21,10 @@ describe('marcadorSugerido (marcador escrito fora do padrão)', () => {
     ['Hino de louvor', 'CANTO DO GLÓRIA'],
     ['SANTO', 'CANTO SANTO'],
     ['Final', 'CANTO FINAL'],
+    ['Acender a vela', 'ASCENDER A VELA'],
+    ['Ascender a vela: Luz de Cristo', 'ASCENDER A VELA'],
+    ['Canto Extra 1', 'CANTO EXTRA 1'],
+    ['Extra 5 - Ave Maria', 'CANTO EXTRA 5'],
   ])('"%s" → %s', (linha, esperado) => {
     expect(marcadorSugerido(linha)).toBe(esperado);
   });
@@ -32,6 +36,8 @@ describe('marcadorSugerido (marcador escrito fora do padrão)', () => {
     'Veja este link no final',
     'Deus Pai todo-poderoso',
     'AMÉM',
+    'Vou acender a vela no altar',
+    'Canto Extra 12',
   ])('"%s" é verso, não marcador', (linha) => {
     expect(marcadorSugerido(linha)).toBeNull();
   });

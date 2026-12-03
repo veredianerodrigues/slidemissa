@@ -4,7 +4,7 @@
 
 import JSZip from 'jszip';
 
-/** Marcadores do padrão, na ordem da missa. Precisam ser idênticos aos títulos do modelo. */
+/** Marcadores do padrão: os da missa, em ordem, e depois os opcionais. Precisam ser idênticos aos títulos do modelo. */
 export const MARCADORES = [
   'CANTO DE ENTRADA',
   'CANTO DO ATO PENITENCIAL',
@@ -14,6 +14,12 @@ export const MARCADORES = [
   'CANTO SANTO',
   'CANTO DE COMUNHÃO',
   'CANTO FINAL',
+  'ASCENDER A VELA',
+  'CANTO EXTRA 1',
+  'CANTO EXTRA 2',
+  'CANTO EXTRA 3',
+  'CANTO EXTRA 4',
+  'CANTO EXTRA 5',
 ] as const;
 
 export type Marcador = (typeof MARCADORES)[number];
@@ -28,6 +34,12 @@ const KEYWORDS_MAP: [Marcador, string[]][] = [
   ['CANTO SANTO', ['santo', 'hosana']],
   ['CANTO DE COMUNHÃO', ['comunhao', 'comunhão', 'hino de comunhão']],
   ['CANTO FINAL', ['final', 'saida', 'saída', 'envio', 'despedida', 'canto final']],
+  ['ASCENDER A VELA', ['ascender a vela', 'acender a vela']],
+  ['CANTO EXTRA 1', ['extra 1']],
+  ['CANTO EXTRA 2', ['extra 2']],
+  ['CANTO EXTRA 3', ['extra 3']],
+  ['CANTO EXTRA 4', ['extra 4']],
+  ['CANTO EXTRA 5', ['extra 5']],
 ];
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
@@ -142,7 +154,7 @@ export function matchKeyword(texto: string): Marcador | null {
   const norm = normalizar(texto);
   for (const [marcador, keywords] of KEYWORDS_MAP) {
     for (const kw of keywords) {
-      if (new RegExp(`(^|[^\\p{L}])${normalizar(kw)}([^\\p{L}]|$)`, 'u').test(norm)) return marcador;
+      if (new RegExp(`(^|[^\\p{L}])${normalizar(kw)}([^\\p{L}\\p{N}]|$)`, 'u').test(norm)) return marcador;
     }
   }
   return null;

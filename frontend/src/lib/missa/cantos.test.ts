@@ -10,6 +10,18 @@ const textos = (slides: { texto: string; bold: boolean }[][]) =>
   slides.map((s) => s.map((l) => (l.bold ? '* ' : '') + l.texto));
 
 describe('lerCantos', () => {
+  it.each(['ASCENDER A VELA', ...[1, 2, 3, 4, 5].map((n) => `CANTO EXTRA ${n}`)])('%s é um canto, separado do anterior', (marcador) => {
+    const { cantos, apontamentos } = lerCantos(doc(`CANTO DE ENTRADA
+
+Eu venho
+
+${marcador}
+
+Luz de Cristo`));
+    expect([...cantos.keys()]).toEqual(['CANTO DE ENTRADA', marcador]);
+    expect(apontamentos).toEqual([]);
+  });
+
   it('separa os cantos pelos marcadores e os blocos pelas linhas em branco', () => {
     const { cantos, apontamentos } = lerCantos(doc([
       'CANTO DE ENTRADA', '', 'Verso 1', 'Verso 2', '', '* Coro', '', 'CANTO FINAL', '', '* Ide em paz',

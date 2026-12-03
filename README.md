@@ -28,6 +28,8 @@ Cada canto começa com um marcador idêntico ao título do slide no modelo:
 
 `CANTO DE ENTRADA`, `CANTO DO ATO PENITENCIAL`, `CANTO DO GLÓRIA`, `CANTO DE ACLAMAÇÃO`, `CANTO DO OFERTÓRIO`, `CANTO SANTO`, `CANTO DE COMUNHÃO`, `CANTO FINAL`.
 
+Opcionais: `ASCENDER A VELA`, `CANTO EXTRA 1`, `CANTO EXTRA 2`, `CANTO EXTRA 3`, `CANTO EXTRA 4`, `CANTO EXTRA 5`.
+
 Os nomes dos cantos são sempre em maiúsculas. No modelo, o título do slide pode estar sem acento (`CANTO DO GLORIA`), mas não em minúsculas (`Canto do Glória` não é reconhecido).
 
 No arquivo, uma linha em branco separa estrofes, refrões e cantos.
