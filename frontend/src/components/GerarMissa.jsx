@@ -52,7 +52,7 @@ function Conferencia({ apontamentos }) {
       )}
       {avisos.length > 0 && (
         <div className="conferencia-avisos">
-          <h4>{avisos.length} aviso(s) — confira; não impedem a geração</h4>
+          <h4>{avisos.length} aviso(s): confira; não impedem a geração</h4>
           {lista(avisos)}
         </div>
       )}
@@ -208,7 +208,7 @@ export default function GerarMissa() {
             <label className="gm-arquivo">
               <span className="gm-arquivo-rotulo">Cantos padronizados (.docx)</span>
               <input type="file" accept=".docx" onChange={escolherDocx} disabled={loading} />
-              <span className="gm-arquivo-nome">{docxFile ? `✓ ${docxFile.name}` : 'Selecionar arquivo _padronizado.docx'}</span>
+              <span className="gm-arquivo-nome">{docxFile ? `✓ ${docxFile.name}` : 'Selecionar arquivo .docx'}</span>
             </label>
             <label className="gm-arquivo">
               <span className="gm-arquivo-rotulo">Modelo da missa — rito (.pptx)</span>
