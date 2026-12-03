@@ -1,6 +1,6 @@
 // Regras do "Padrão do arquivo de cantos da missa": lê o DOCX padronizado,
 // separa os cantos pelos marcadores, monta os slides (até dois versos cada)
-// e confere o arquivo contra o padrão SEM alterar nada — só aponta.
+// e confere o arquivo contra o padrão SEM alterar nada - só aponta.
 
 import { MARCADORES, marcadorSugerido, type Marcador, type Paragrafo } from './docx';
 
@@ -33,11 +33,13 @@ export interface Apontamento {
 
 export interface LeituraCantos {
   cantos: Map<Marcador, Canto>;
+  /** Todos os apontamentos: os de estrutura e os do texto de cada canto. */
   apontamentos: Apontamento[];
+  /** Só os de estrutura (marcadores, texto fora de canto); os de texto se refazem com conferirCanto. */
+  estrutura: Apontamento[];
 }
 
 export const VERSOS_POR_SLIDE = 2;
-export const MAX_CARACTERES_VERSO = 55;
 export const ACLAMACAO_PADRAO = 'Aleluia, Aleluia, Aleluia, Aleluia.';
 const MARCADOR_ATO_PENITENCIAL: Marcador = 'CANTO DO ATO PENITENCIAL';
 
@@ -108,8 +110,38 @@ export function lerCantos(paragrafos: Paragrafo[]): LeituraCantos {
   if (!cantos.size) {
     apontar('erro', null, `Nenhum marcador do padrão foi encontrado. Os marcadores são: ${MARCADORES.join(', ')}.`);
   }
+  const estrutura = [...apontamentos];
   for (const canto of cantos.values()) apontamentos.push(...conferirCanto(canto));
-  return { cantos, apontamentos };
+  return { cantos, apontamentos, estrutura };
+}
+
+const LINHA_EM_BRANCO: Linha = { texto: '', bold: false };
+
+/** Letra do canto como linhas de editor: uma linha em branco entre os blocos. */
+export function blocosParaLinhas(blocos: Bloco[]): Linha[] {
+  const out: Linha[] = [];
+  blocos.forEach((bloco, i) => {
+    if (i) out.push({ ...LINHA_EM_BRANCO });
+    out.push(...bloco.map((l) => ({ ...l })));
+  });
+  return out.length ? out : [{ ...LINHA_EM_BRANCO }];
+}
+
+/** Linhas do editor de volta em blocos: linha em branco separa estrofe e refrão. */
+export function linhasParaBlocos(linhas: Linha[]): Bloco[] {
+  const out: Bloco[] = [];
+  let bloco: Bloco = [];
+  for (const { texto, bold } of linhas) {
+    const t = texto.trim();
+    if (t) {
+      bloco.push({ texto: t, bold });
+    } else if (bloco.length) {
+      out.push(bloco);
+      bloco = [];
+    }
+  }
+  if (bloco.length) out.push(bloco);
+  return out;
 }
 
 /** Confere as regras de texto e estrutura de um canto (seções 2 e 3 do padrão). */
@@ -129,27 +161,31 @@ export function conferirCanto(canto: Canto): Apontamento[] {
       if (/^(\d+\s*[.)\-–:]|estrofe\b|est\.|refr[aã]o\b|r\s*[:.)])/i.test(texto)) {
         apontar('Numeração ou rótulo de estrofe/refrão no início do verso.', texto);
       }
-      if (/\p{L}{2}/u.test(semRepeticao) && semRepeticao === semRepeticao.toUpperCase()) {
-        apontar('Verso em maiúsculas: deve estar em letra normal.', texto);
-      }
       if (/ {2,}|\t/.test(texto)) apontar('Espaços duplos ou tabulação.', texto);
       if (/\b\d+\s*[xX]\b|\bbis\b/i.test(semRepeticao)) apontar('Repetição fora do padrão: use "(2x)" ou "(Bis)".', texto);
       if (/[^\p{L}\p{N}\p{M}\s.,;:!?'"’“”()\-–—…]/u.test(texto)) apontar('Caractere especial no verso.', texto);
-      const tamanho = [...texto].length;
-      if (tamanho > MAX_CARACTERES_VERSO) apontar(`Verso com ${tamanho} caracteres (o padrão é até cerca de ${MAX_CARACTERES_VERSO}).`, texto);
     }
   }
   return out;
 }
 
+/** Um trecho de exatamente 4 versos curtos cabe inteiro num slide só. */
+export const VERSOS_TRECHO_CURTO = 4;
+export const MAX_CARACTERES_VERSO_CURTO = 40;
+
+const trechoCurto = (linhas: Linha[]) =>
+  linhas.length === VERSOS_TRECHO_CURTO && linhas.every((l) => [...l.texto].length <= MAX_CARACTERES_VERSO_CURTO);
+
 function emPares(linhas: Linha[]): Slide[] {
+  if (trechoCurto(linhas)) return [linhas];
   const out: Slide[] = [];
   for (let i = 0; i < linhas.length; i += VERSOS_POR_SLIDE) out.push(linhas.slice(i, i + VERSOS_POR_SLIDE));
   return out;
 }
 
 /**
- * Slides de um canto: cada bloco é dividido em slides de até dois versos.
+ * Slides de um canto: cada bloco é dividido em slides de até dois versos;
+ * um trecho de exatamente quatro versos curtos fica inteiro num slide.
  * Estrofe e refrão nunca dividem o mesmo slide, exceto no Ato Penitencial,
  * em que invocação e resposta ficam juntas.
  */

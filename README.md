@@ -1,18 +1,26 @@
 # slideMissa-web
 
-Gerador de slides para missa católica. Lê o arquivo de cantos padronizado (`_padronizado.docx`) e coloca a letra de cada canto no lugar do slide de título do canto no modelo da missa (rito `.pptx`).
+Gerador de slides para missa católica. Lê o arquivo de cantos (`.docx`), padroniza o que dá para corrigir sozinho e coloca a letra de cada canto no lugar do slide de título do canto no modelo da missa (rito `.pptx`).
 
 Tudo roda no navegador: os arquivos não são enviados a nenhum servidor.
 
 ## Como funciona
 
-1. Selecione o arquivo de cantos padronizado (`.docx`) e o modelo da missa (`.pptx`).
-2. O app confere o arquivo contra o padrão, sem alterar nada:
-   - **erros** impedem a geração (ex.: marcador fora do padrão, Cordeiro de Deus no arquivo);
-   - **avisos** apontam o que a equipe deve conferir (ex.: verso em maiúsculas, repetição fora do padrão, canto do modelo que não está no arquivo).
-3. A prévia mostra os slides de cada canto: até dois versos por slide, refrão em negrito e estrofe normal. No Ato Penitencial, invocação e resposta ficam juntas.
-4. Desmarque os cantos que não serão cantados (ex.: Glória no Advento e na Quaresma): o slide de título sai da apresentação.
-5. Gere a apresentação. Se o arquivo não tiver a aclamação, ela entra com o texto padrão "Aleluia, Aleluia, Aleluia, Aleluia.".
+1. Selecione o arquivo de cantos (`.docx`) e o modelo da missa (`.pptx`).
+2. O app padroniza o arquivo automaticamente e lista cada correção feita:
+   - marcador escrito fora do padrão (`Canto de Comunhão` → `CANTO DE COMUNHÃO`);
+   - Cordeiro de Deus retirado, com a letra;
+   - espaços duplos e tabulação;
+   - numeração e rótulos no início do verso (`1.`, `Refrão:`);
+   - repetição escrita como `(2x)` e `(Bis)`.
+3. Depois confere o que precisa de alguém olhar:
+   - **erros** impedem a geração (ex.: marcador repetido, nenhum marcador no arquivo);
+   - **avisos** apontam o que conferir (ex.: estrofe e refrão sem linha em branco entre eles, canto do modelo que não está no arquivo).
+4. A prévia mostra os slides de cada canto: até dois versos por slide, refrão em negrito e estrofe normal. Uma estrofe ou refrão de exatamente quatro versos curtos (até 40 caracteres cada) fica inteira num slide só. No Ato Penitencial, invocação e resposta ficam juntas.
+5. Em **Editar letra**, mude a letra ou a divisão na própria prévia: um verso por linha, linha em branco separa estrofe e refrão, **N** (ou Ctrl+B) põe o verso em negrito. Num canto sem letra, **Escrever letra** cria a letra.
+6. **Baixar .docx padronizado** grava o arquivo com as correções e edições, para usar de novo sem refazê-las.
+7. Desmarque os cantos que não serão cantados (ex.: Glória no Advento e na Quaresma): o slide de título sai da apresentação.
+8. Gere a apresentação. Se o arquivo não tiver a aclamação, ela entra com o texto padrão "Aleluia, Aleluia, Aleluia, Aleluia.".
 
 ### Marcadores
 
