@@ -4,9 +4,10 @@
 
 import JSZip from 'jszip';
 
-/** Marcadores do padrão: os da missa, em ordem, e depois os opcionais. Precisam ser idênticos aos títulos do modelo. */
+/** Marcadores do padrão, na ordem da missa; os extras, sem lugar fixo, ficam no fim. Precisam ser idênticos aos títulos do modelo. */
 export const MARCADORES = [
   'CANTO DE ENTRADA',
+  'ASCENDER A VELA',
   'CANTO DO ATO PENITENCIAL',
   'CANTO DO GLÓRIA',
   'CANTO DE ACLAMAÇÃO',
@@ -14,7 +15,6 @@ export const MARCADORES = [
   'CANTO SANTO',
   'CANTO DE COMUNHÃO',
   'CANTO FINAL',
-  'ASCENDER A VELA',
   'CANTO EXTRA 1',
   'CANTO EXTRA 2',
   'CANTO EXTRA 3',

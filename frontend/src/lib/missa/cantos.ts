@@ -115,6 +115,22 @@ export function lerCantos(paragrafos: Paragrafo[]): LeituraCantos {
   return { cantos, apontamentos, estrutura };
 }
 
+/**
+ * Ordem dos cantos: a do arquivo. Um canto que não está no arquivo (escrito na
+ * prévia) entra depois do canto que vem antes dele na ordem de referência.
+ */
+export function ordenarMarcadores(presentes: Iterable<Marcador>, arquivo: Iterable<Marcador>, referencia: readonly Marcador[]): Marcador[] {
+  const conjunto = new Set(presentes);
+  const out = [...new Set(arquivo)].filter((m) => conjunto.has(m));
+  const ref = [...new Set([...referencia, ...MARCADORES])];
+  ref.forEach((marcador, i) => {
+    if (!conjunto.has(marcador) || out.includes(marcador)) return;
+    const anterior = ref.slice(0, i).reverse().find((m) => out.includes(m));
+    out.splice(anterior ? out.indexOf(anterior) + 1 : 0, 0, marcador);
+  });
+  return out;
+}
+
 const LINHA_EM_BRANCO: Linha = { texto: '', bold: false };
 
 /** Letra do canto como linhas de editor: uma linha em branco entre os blocos. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { lerCantos, slidesDoCanto, type Canto } from './cantos';
+import { lerCantos, ordenarMarcadores, slidesDoCanto, type Canto } from './cantos';
 import type { Paragrafo } from './docx';
 
 /** Monta parágrafos a partir de um texto: linha vazia = parágrafo vazio, `*` = negrito. */
@@ -8,6 +8,28 @@ const doc = (texto: string): Paragrafo[] =>
 
 const textos = (slides: { texto: string; bold: boolean }[][]) =>
   slides.map((s) => s.map((l) => (l.bold ? '* ' : '') + l.texto));
+
+describe('ordenarMarcadores', () => {
+  it('mantém a ordem do arquivo, inclusive a dos extras', () => {
+    const arquivo = ['CANTO DE ENTRADA', 'CANTO EXTRA 1', 'ASCENDER A VELA', 'CANTO FINAL'] as const;
+    expect(ordenarMarcadores(arquivo, arquivo, [])).toEqual([...arquivo]);
+  });
+
+  it('canto escrito na prévia entra no lugar dele na missa', () => {
+    const arquivo = ['CANTO DE ENTRADA', 'CANTO DO ATO PENITENCIAL'] as const;
+    expect(ordenarMarcadores(['CANTO DO ATO PENITENCIAL', 'ASCENDER A VELA', 'CANTO DE ENTRADA'], arquivo, []))
+      .toEqual(['CANTO DE ENTRADA', 'ASCENDER A VELA', 'CANTO DO ATO PENITENCIAL']);
+  });
+
+  it('a ordem do modelo decide o lugar do canto escrito na prévia', () => {
+    expect(ordenarMarcadores(['CANTO DE ENTRADA', 'CANTO FINAL', 'CANTO EXTRA 1'], ['CANTO DE ENTRADA', 'CANTO FINAL'], ['CANTO DE ENTRADA', 'CANTO EXTRA 1', 'CANTO FINAL']))
+      .toEqual(['CANTO DE ENTRADA', 'CANTO EXTRA 1', 'CANTO FINAL']);
+  });
+
+  it('canto apagado sai da lista', () => {
+    expect(ordenarMarcadores(['CANTO FINAL'], ['CANTO DE ENTRADA', 'CANTO FINAL'], [])).toEqual(['CANTO FINAL']);
+  });
+});
 
 describe('lerCantos', () => {
   it.each(['ASCENDER A VELA', ...[1, 2, 3, 4, 5].map((n) => `CANTO EXTRA ${n}`)])('%s é um canto, separado do anterior', (marcador) => {

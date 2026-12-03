@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { extrairParagrafos, MARCADORES } from '../lib/missa/docx';
-import { aclamacaoPadrao, blocosParaLinhas, conferirCanto, lerCantos, linhasParaBlocos, MSG_SEM_LINHA_EM_BRANCO, slidesDoCanto } from '../lib/missa/cantos';
+import { extrairParagrafos } from '../lib/missa/docx';
+import { aclamacaoPadrao, blocosParaLinhas, conferirCanto, lerCantos, linhasParaBlocos, MSG_SEM_LINHA_EM_BRANCO, ordenarMarcadores, slidesDoCanto } from '../lib/missa/cantos';
 import { gerarDocxPadronizado, MSG_MARCADOR_CORRIGIDO, padronizar } from '../lib/missa/padronizar';
 import { gerarApresentacao, listarTitulosDoRito } from '../lib/missa/pptx';
 import { downloadFile } from '../hooks/download';
@@ -178,9 +178,9 @@ export default function GerarMissa() {
       }
     }
 
-    const ordem = titulosRito
-      ? [...titulosRito.map((t) => t.marcador), ...MARCADORES.filter((m) => cantos.has(m) && !noRito.has(m))]
-      : MARCADORES.filter((m) => cantos.has(m));
+    // Com modelo, vale a ordem dele (é a da apresentação); sem modelo, a do arquivo
+    const doRito = titulosRito?.map((t) => t.marcador) ?? [];
+    const ordem = [...doRito, ...ordenarMarcadores(cantos.keys(), leitura.cantos.keys(), doRito)];
     const itens = [...new Set(ordem)].map((marcador) => {
       const canto = cantos.get(marcador);
       return {
@@ -253,7 +253,9 @@ export default function GerarMissa() {
   const baixarDocx = async () => {
     setError(null);
     try {
-      const cantos = MARCADORES.map((m) => cantosDoArquivo.get(m)).filter((c) => c?.blocos.length);
+      const cantos = ordenarMarcadores(cantosDoArquivo.keys(), leitura.cantos.keys(), titulosRito?.map((t) => t.marcador) ?? [])
+        .map((m) => cantosDoArquivo.get(m))
+        .filter((c) => c.blocos.length);
       const arquivo = await gerarDocxPadronizado(cantos);
       downloadFile(new Blob([arquivo], { type: DOCX_MIME }), `${nomeBase(docxFile)}_padronizado.docx`);
     } catch (err) {
