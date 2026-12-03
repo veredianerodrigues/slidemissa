@@ -73,7 +73,7 @@ function Conferencia({ apontamentos, correcoes }) {
       )}
       {avisos.length > 0 && (
         <div className="conferencia-avisos">
-          <h4>{avisos.length} aviso(s) — confira; dá para corrigir em “Editar letra”, e não impedem a geração</h4>
+          <h4>{avisos.length} aviso(s): confira; dá para corrigir em “Editar letra”, e não impedem a geração</h4>
           {lista(avisos)}
         </div>
       )}
