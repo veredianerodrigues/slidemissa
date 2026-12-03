@@ -1,5 +1,5 @@
 // Geração do PPTX no navegador. O .pptx é um ZIP de XMLs (OOXML): abrimos o
-// modelo (rito) com JSZip e editamos o XML diretamente — presentation.xml
+// modelo (rito) com JSZip e editamos o XML diretamente - presentation.xml
 // (ordem dos slides), os .rels (ligações entre partes) e [Content_Types].xml.
 //
 // Regra (seção 5 do padrão): a letra de cada canto entra NO LUGAR do slide de

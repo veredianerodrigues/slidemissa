@@ -81,7 +81,7 @@ export default function EditorLetra({ linhas, onChange, disabled }) {
               type="text"
               value={linha.texto}
               className={linha.bold && !vazia ? 'previa-negrito' : ''}
-              placeholder={vazia ? 'linha em branco — separa estrofe e refrão' : ''}
+              placeholder={vazia ? 'linha em branco - separa estrofe e refrão' : ''}
               onChange={(e) => trocar(i, 1, { ...linha, texto: e.target.value })}
               onKeyDown={(e) => teclar(e, i)}
               disabled={disabled}

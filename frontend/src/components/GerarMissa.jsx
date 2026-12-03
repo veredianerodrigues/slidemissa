@@ -46,7 +46,7 @@ function Conferencia({ apontamentos, correcoes }) {
     <div className="conferencia">
       {correcoes.length > 0 && (
         <details className="conferencia-correcoes">
-          <summary>{correcoes.length} correção(ões) automática(s) aplicada(s) — clique para ver</summary>
+          <summary>{correcoes.length} correção(ões) automática(s) aplicada(s) - clique para ver</summary>
           <ul>
             {correcoes.map((c, i) => (
               <li key={i}>
@@ -67,7 +67,7 @@ function Conferencia({ apontamentos, correcoes }) {
       )}
       {erros.length > 0 && (
         <div className="conferencia-erros">
-          <h4>{erros.length} erro(s) — corrija no Word antes de gerar</h4>
+          <h4>{erros.length} erro(s) - corrija no Word antes de gerar</h4>
           {lista(erros)}
         </div>
       )}
@@ -303,7 +303,7 @@ export default function GerarMissa() {
               <span className="gm-arquivo-nome">{docxFile ? `✓ ${docxFile.name}` : 'Selecionar arquivo .docx'}</span>
             </label>
             <label className="gm-arquivo">
-              <span className="gm-arquivo-rotulo">Modelo da missa — rito (.pptx)</span>
+              <span className="gm-arquivo-rotulo">Modelo da missa (rito em .pptx)</span>
               <input type="file" accept=".pptx" onChange={(e) => { setError(null); setLog([]); setRitoFile(e.target.files?.[0] ?? null); }} disabled={loading} />
               <span className="gm-arquivo-nome">{ritoFile ? `✓ ${ritoFile.name}` : 'Selecionar modelo .pptx'}</span>
             </label>
@@ -346,9 +346,9 @@ export default function GerarMissa() {
                 const emEdicao = editando.has(item.marcador);
                 const editado = foiEditado(item.marcador);
                 const status = item.noRito === false
-                  ? 'não está no modelo — não entra'
+                  ? 'não está no modelo - não entra'
                   : !item.slides.length
-                    ? (incluido ? 'sem letra no arquivo — fica só o título' : 'sem letra no arquivo — o título sai')
+                    ? (incluido ? 'sem letra no arquivo - fica só o título' : 'sem letra no arquivo - o título sai')
                     : item.padrao
                       ? 'texto padrão (não está no arquivo)'
                       : `${item.slides.length} slide(s)${editado ? ' · editado' : ''}`;

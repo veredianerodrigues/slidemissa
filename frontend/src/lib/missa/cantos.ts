@@ -1,6 +1,6 @@
 // Regras do "Padrão do arquivo de cantos da missa": lê o DOCX padronizado,
 // separa os cantos pelos marcadores, monta os slides (até dois versos cada)
-// e confere o arquivo contra o padrão SEM alterar nada — só aponta.
+// e confere o arquivo contra o padrão SEM alterar nada - só aponta.
 
 import { MARCADORES, marcadorSugerido, type Marcador, type Paragrafo } from './docx';
 
