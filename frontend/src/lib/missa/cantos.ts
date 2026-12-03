@@ -144,6 +144,8 @@ export function linhasParaBlocos(linhas: Linha[]): Bloco[] {
   return out;
 }
 
+export const MSG_SEM_LINHA_EM_BRANCO = 'Estrofe e refrão sem linha em branco entre eles.';
+
 /** Confere as regras de texto e estrutura de um canto (seções 2 e 3 do padrão). */
 export function conferirCanto(canto: Canto): Apontamento[] {
   const out: Apontamento[] = [];
@@ -154,7 +156,7 @@ export function conferirCanto(canto: Canto): Apontamento[] {
 
   for (const bloco of canto.blocos) {
     if (canto.marcador !== MARCADOR_ATO_PENITENCIAL && bloco.some((l) => l.bold !== bloco[0].bold)) {
-      apontar('Estrofe e refrão sem linha em branco entre eles.', bloco.map((l) => l.texto).join(' / '));
+      apontar(MSG_SEM_LINHA_EM_BRANCO, bloco.map((l) => l.texto).join(' / '));
     }
     for (const { texto } of bloco) {
       const semRepeticao = texto.replace(/\((\d+x|Bis)\)/g, '');

@@ -7,7 +7,7 @@ Tudo roda no navegador: os arquivos não são enviados a nenhum servidor.
 ## Como funciona
 
 1. Selecione o arquivo de cantos (`.docx`) e o modelo da missa (`.pptx`).
-2. O app padroniza o arquivo automaticamente e lista cada correção feita:
+2. O app padroniza o arquivo automaticamente e lista as correções feitas (a de marcador é feita sem aparecer na lista):
    - marcador escrito fora do padrão (`Canto de Comunhão` → `CANTO DE COMUNHÃO`);
    - Cordeiro de Deus retirado, com a letra;
    - espaços duplos e tabulação;
@@ -15,7 +15,7 @@ Tudo roda no navegador: os arquivos não são enviados a nenhum servidor.
    - repetição escrita como `(2x)` e `(Bis)`.
 3. Depois confere o que precisa de alguém olhar:
    - **erros** impedem a geração (ex.: marcador repetido, nenhum marcador no arquivo);
-   - **avisos** apontam o que conferir (ex.: estrofe e refrão sem linha em branco entre eles, canto do modelo que não está no arquivo).
+   - **avisos** apontam o que conferir (ex.: caractere especial no verso, canto do modelo que não está no arquivo).
 4. A prévia mostra os slides de cada canto: até dois versos por slide, refrão em negrito e estrofe normal. Uma estrofe ou refrão de exatamente quatro versos curtos (até 40 caracteres cada) fica inteira num slide só. No Ato Penitencial, invocação e resposta ficam juntas.
 5. Em **Editar letra**, mude a letra ou a divisão na própria prévia: um verso por linha, linha em branco separa estrofe e refrão, **N** (ou Ctrl+B) põe o verso em negrito. Num canto sem letra, **Escrever letra** cria a letra.
 6. **Baixar .docx padronizado** grava o arquivo com as correções e edições, para usar de novo sem refazê-las.

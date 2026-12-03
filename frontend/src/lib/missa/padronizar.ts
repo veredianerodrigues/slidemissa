@@ -17,6 +17,8 @@ export interface Correcao {
   para: string | null;
 }
 
+export const MSG_MARCADOR_CORRIGIDO = 'Marcador escrito fora do padrão.';
+
 const chave = (s: string) => normalizar(s).replace(/\s+/g, ' ').trim();
 const MARCADOR_POR_CHAVE = new Map<string, Marcador>(MARCADORES.map((m) => [chave(m), m]));
 const ehMarcador = (s: string): s is Marcador => (MARCADORES as readonly string[]).includes(s);
@@ -78,7 +80,7 @@ export function padronizar(paragrafos: Paragrafo[]): { paragrafos: Paragrafo[]; 
       }
       const marcador = ehMarcador(unica) ? unica : marcadorCorrigido(unica);
       if (marcador) {
-        if (marcador !== unica) correcoes.push({ canto: marcador, mensagem: 'Marcador escrito fora do padrão.', de: unica, para: marcador });
+        if (marcador !== unica) correcoes.push({ canto: marcador, mensagem: MSG_MARCADOR_CORRIGIDO, de: unica, para: marcador });
         out.push({ linhas: [marcador], bold: p.bold });
         atual = marcador;
         noCordeiro = false;

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { extrairParagrafos, MARCADORES } from '../lib/missa/docx';
-import { aclamacaoPadrao, blocosParaLinhas, conferirCanto, lerCantos, linhasParaBlocos, slidesDoCanto } from '../lib/missa/cantos';
-import { gerarDocxPadronizado, padronizar } from '../lib/missa/padronizar';
+import { aclamacaoPadrao, blocosParaLinhas, conferirCanto, lerCantos, linhasParaBlocos, MSG_SEM_LINHA_EM_BRANCO, slidesDoCanto } from '../lib/missa/cantos';
+import { gerarDocxPadronizado, MSG_MARCADOR_CORRIGIDO, padronizar } from '../lib/missa/padronizar';
 import { gerarApresentacao, listarTitulosDoRito } from '../lib/missa/pptx';
 import { downloadFile } from '../hooks/download';
 import EditorLetra from './EditorLetra';
@@ -28,9 +28,14 @@ function PreviaSlides({ slides }) {
   );
 }
 
+/** Continuam sendo conferidas/corrigidas, mas não aparecem na página. */
+const MENSAGENS_OCULTAS = new Set([MSG_SEM_LINHA_EM_BRANCO, MSG_MARCADOR_CORRIGIDO]);
+const visivel = ({ mensagem }) => !MENSAGENS_OCULTAS.has(mensagem);
+
 function Conferencia({ apontamentos, correcoes }) {
   const erros = apontamentos.filter((a) => a.gravidade === 'erro');
-  const avisos = apontamentos.filter((a) => a.gravidade === 'aviso');
+  const avisos = apontamentos.filter((a) => a.gravidade === 'aviso' && visivel(a));
+  const correcoesVisiveis = correcoes.filter(visivel);
   const lista = (itens) => (
     <ul>
       {itens.map((a, i) => (
@@ -44,11 +49,11 @@ function Conferencia({ apontamentos, correcoes }) {
   );
   return (
     <div className="conferencia">
-      {correcoes.length > 0 && (
+      {correcoesVisiveis.length > 0 && (
         <details className="conferencia-correcoes">
-          <summary>{correcoes.length} correção(ões) automática(s) aplicada(s) - clique para ver</summary>
+          <summary>{correcoesVisiveis.length} correção(ões) automática(s) aplicada(s) - clique para ver</summary>
           <ul>
-            {correcoes.map((c, i) => (
+            {correcoesVisiveis.map((c, i) => (
               <li key={i}>
                 {c.canto && <strong>{c.canto}: </strong>}
                 {c.mensagem}
@@ -64,6 +69,9 @@ function Conferencia({ apontamentos, correcoes }) {
         <div className="conferencia-ok">
           ✓ {correcoes.length ? 'Depois das correções, o arquivo segue o padrão.' : 'O arquivo segue o padrão.'}
         </div>
+      )}
+      {apontamentos.length > 0 && !erros.length && !avisos.length && (
+        <div className="conferencia-ok">✓ Nenhum erro encontrado.</div>
       )}
       {erros.length > 0 && (
         <div className="conferencia-erros">
