@@ -20,11 +20,11 @@ describe('lerCantos', () => {
   });
 
   it('marcador fora do padrão é erro; a letra dele é conferida como desse canto, não do anterior', () => {
-    const { cantos, apontamentos } = lerCantos(doc('CANTO DE ENTRADA\nVerso\n\nCanto de Comunhão\nOUTRO VERSO'));
+    const { cantos, apontamentos } = lerCantos(doc('CANTO DE ENTRADA\nVerso\n\nCanto de Comunhão\nOutro  verso'));
     expect(apontamentos).toContainEqual(expect.objectContaining({
       gravidade: 'erro', canto: 'CANTO DE COMUNHÃO', trecho: 'Canto de Comunhão',
     }));
-    expect(apontamentos).toContainEqual(expect.objectContaining({ canto: 'CANTO DE COMUNHÃO', trecho: 'OUTRO VERSO' }));
+    expect(apontamentos).toContainEqual(expect.objectContaining({ canto: 'CANTO DE COMUNHÃO', trecho: 'Outro  verso' }));
     expect(cantos.get('CANTO DE ENTRADA')!.blocos.flat().map((l) => l.texto)).toEqual(['Verso']);
   });
 
@@ -47,12 +47,10 @@ describe('lerCantos', () => {
   it.each([
     ['1. Eu venho, Senhor', /Numeração/],
     ['Refrão: Eu venho', /Numeração/],
-    ['EU VENHO, SENHOR', /maiúsculas/],
     ['Eu venho,  Senhor', /Espaços duplos/],
     ['Eu venho, Senhor 2x', /Repetição/],
     ['Eu venho, Senhor bis', /Repetição/],
     ['Eu venho & Senhor', /Caractere especial/],
-    ['Eu venho, Senhor, à tua casa trazendo a vida inteira e o coração', /caracteres/],
   ])('aponta "%s"', (verso, regra) => {
     const { apontamentos } = lerCantos(doc(`CANTO DE ENTRADA\n${verso}`));
     expect(apontamentos.map((a) => a.mensagem)).toContainEqual(expect.stringMatching(regra));
@@ -77,6 +75,17 @@ describe('slidesDoCanto', () => {
     expect(textos(slidesDoCanto(canto('CANTO DE ENTRADA', 'A\nB\nC\n\n* R1\n* R2')))).toEqual([
       ['A', 'B'], ['C'], ['* R1', '* R2'],
     ]);
+  });
+
+  it('trecho de exatamente quatro versos curtos fica num slide só', () => {
+    const quatro = 'Uma entre todas foi a escolhida,\nfoste tu, Maria, a serva preferida,\nMãe do meu Senhor,\nMãe do meu Salvador.';
+    expect(slidesDoCanto(canto('CANTO FINAL', quatro))).toHaveLength(1);
+    // Um verso com mais de 40 caracteres: volta a dividir de dois em dois
+    expect(slidesDoCanto(canto('CANTO FINAL', quatro.replace('Mãe do meu Senhor,', 'Mãe do meu Senhor e Rei de toda a criação,')))).toHaveLength(2);
+    // Cinco versos curtos: dois em dois
+    expect(slidesDoCanto(canto('CANTO FINAL', 'A\nB\nC\nD\nE'))).toHaveLength(3);
+    // Estrofe de 2 + refrão de 2 no mesmo bloco não se juntam
+    expect(slidesDoCanto(canto('CANTO FINAL', 'A\nB\n* R1\n* R2'))).toHaveLength(2);
   });
 
   it('estrofe e refrão não dividem o mesmo slide', () => {

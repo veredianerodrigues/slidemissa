@@ -10,7 +10,7 @@ Tudo roda no navegador: os arquivos não são enviados a nenhum servidor.
 2. O app confere o arquivo contra o padrão, sem alterar nada:
    - **erros** impedem a geração (ex.: marcador fora do padrão, Cordeiro de Deus no arquivo);
    - **avisos** apontam o que a equipe deve conferir (ex.: verso em maiúsculas, repetição fora do padrão, canto do modelo que não está no arquivo).
-3. A prévia mostra os slides de cada canto: até dois versos por slide, refrão em negrito e estrofe normal. No Ato Penitencial, invocação e resposta ficam juntas.
+3. A prévia mostra os slides de cada canto: até dois versos por slide, refrão em negrito e estrofe normal. Uma estrofe ou refrão de exatamente quatro versos curtos (até 40 caracteres cada) fica inteira num slide só. No Ato Penitencial, invocação e resposta ficam juntas.
 4. Desmarque os cantos que não serão cantados (ex.: Glória no Advento e na Quaresma): o slide de título sai da apresentação.
 5. Gere a apresentação. Se o arquivo não tiver a aclamação, ela entra com o texto padrão "Aleluia, Aleluia, Aleluia, Aleluia.".
 

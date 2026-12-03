@@ -1,11 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
 import { extrairParagrafos, MARCADORES } from '../lib/missa/docx';
-import { aclamacaoPadrao, lerCantos, slidesDoCanto } from '../lib/missa/cantos';
+import { aclamacaoPadrao, blocosParaLinhas, conferirCanto, lerCantos, linhasParaBlocos, slidesDoCanto } from '../lib/missa/cantos';
+import { gerarDocxPadronizado, padronizar } from '../lib/missa/padronizar';
 import { gerarApresentacao, listarTitulosDoRito } from '../lib/missa/pptx';
 import { downloadFile } from '../hooks/download';
+import EditorLetra from './EditorLetra';
 import './GerarMissa.css';
 
 const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+const DOCX_MIME = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const ACLAMACAO = 'CANTO DE ACLAMAÇÃO';
 
 const nomeBase = (arquivo) => arquivo.name.replace(/\.docx$/i, '').replace(/_padronizado$/i, '');
@@ -25,12 +28,9 @@ function PreviaSlides({ slides }) {
   );
 }
 
-function Conferencia({ apontamentos }) {
+function Conferencia({ apontamentos, correcoes }) {
   const erros = apontamentos.filter((a) => a.gravidade === 'erro');
   const avisos = apontamentos.filter((a) => a.gravidade === 'aviso');
-  if (!apontamentos.length) {
-    return <div className="conferencia conferencia-ok">✓ O arquivo segue o padrão.</div>;
-  }
   const lista = (itens) => (
     <ul>
       {itens.map((a, i) => (
@@ -44,6 +44,27 @@ function Conferencia({ apontamentos }) {
   );
   return (
     <div className="conferencia">
+      {correcoes.length > 0 && (
+        <details className="conferencia-correcoes">
+          <summary>{correcoes.length} correção(ões) automática(s) aplicada(s) — clique para ver</summary>
+          <ul>
+            {correcoes.map((c, i) => (
+              <li key={i}>
+                {c.canto && <strong>{c.canto}: </strong>}
+                {c.mensagem}
+                <span className="conferencia-trecho">
+                  “{c.de}” → {c.para === null ? <em>retirado</em> : `“${c.para}”`}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {!apontamentos.length && (
+        <div className="conferencia-ok">
+          ✓ {correcoes.length ? 'Depois das correções, o arquivo segue o padrão.' : 'O arquivo segue o padrão.'}
+        </div>
+      )}
       {erros.length > 0 && (
         <div className="conferencia-erros">
           <h4>{erros.length} erro(s) — corrija no Word antes de gerar</h4>
@@ -52,7 +73,7 @@ function Conferencia({ apontamentos }) {
       )}
       {avisos.length > 0 && (
         <div className="conferencia-avisos">
-          <h4>{avisos.length} aviso(s) — confira; não impedem a geração</h4>
+          <h4>{avisos.length} aviso(s) — confira; dá para corrigir em “Editar letra”, e não impedem a geração</h4>
           {lista(avisos)}
         </div>
       )}
@@ -66,6 +87,9 @@ export default function GerarMissa() {
   const [leitura, setLeitura] = useState(null);
   const [titulosRito, setTitulosRito] = useState(null);
   const [ocultos, setOcultos] = useState(new Set());
+  /** Letra editada na prévia, por marcador (linhas do editor). */
+  const [edicoes, setEdicoes] = useState(new Map());
+  const [editando, setEditando] = useState(new Set());
   const [nomeSaida, setNomeSaida] = useState('missa');
   const [log, setLog] = useState([]);
   const [error, setError] = useState(null);
@@ -73,10 +97,16 @@ export default function GerarMissa() {
 
   useEffect(() => {
     setLeitura(null);
+    setEdicoes(new Map());
+    setEditando(new Set());
     if (!docxFile) return;
     let cancelado = false;
     extrairParagrafos(docxFile)
-      .then((paragrafos) => { if (!cancelado) setLeitura(lerCantos(paragrafos)); })
+      .then((paragrafos) => {
+        if (cancelado) return;
+        const { paragrafos: corrigidos, correcoes } = padronizar(paragrafos);
+        setLeitura({ ...lerCantos(corrigidos), correcoes });
+      })
       .catch((err) => { if (!cancelado) setError('Erro ao ler o DOCX: ' + err.message); });
     return () => { cancelado = true; };
   }, [docxFile]);
@@ -103,16 +133,24 @@ export default function GerarMissa() {
     ));
   }, [leitura, titulosRito]);
 
-  // Junta o DOCX com o modelo: slides de cada canto e o que falta de um lado ou de outro
+  /** Cantos do arquivo (já padronizado) com as edições feitas na prévia. */
+  const cantosDoArquivo = useMemo(() => {
+    if (!leitura) return null;
+    const cantos = new Map(leitura.cantos);
+    for (const [marcador, linhas] of edicoes) {
+      const blocos = linhasParaBlocos(linhas);
+      if (blocos.length) cantos.set(marcador, { marcador, blocos });
+      else cantos.delete(marcador);
+    }
+    return cantos;
+  }, [leitura, edicoes]);
+
+  // Junta o arquivo com o modelo: slides de cada canto e o que falta de um lado ou de outro
   const analise = useMemo(() => {
     if (!leitura) return null;
     const noRito = titulosRito ? new Set(titulosRito.map((t) => t.marcador)) : null;
-    const apontamentos = [...leitura.apontamentos];
-    const cantos = new Map(leitura.cantos);
-
-    if (docxFile && !/_padronizado\.docx$/i.test(docxFile.name)) {
-      apontamentos.push({ gravidade: 'aviso', canto: null, mensagem: 'O nome do arquivo não termina em "_padronizado": confira se é o arquivo padronizado.' });
-    }
+    const cantos = new Map(cantosDoArquivo);
+    const apontamentos = [...leitura.estrutura, ...[...cantos.values()].flatMap(conferirCanto)];
 
     let aclamacaoPadraoUsada = false;
     if (noRito?.has(ACLAMACAO) && !cantos.get(ACLAMACAO)?.blocos.length) {
@@ -122,7 +160,7 @@ export default function GerarMissa() {
     if (noRito) {
       for (const marcador of noRito) {
         if (!cantos.has(marcador)) {
-          apontamentos.push({ gravidade: 'aviso', canto: marcador, mensagem: 'Está no modelo, mas não no arquivo: veio desmarcado e o título sai da apresentação. Marque abaixo se quiser manter o slide de título.' });
+          apontamentos.push({ gravidade: 'aviso', canto: marcador, mensagem: 'Está no modelo, mas não no arquivo: veio desmarcado e o título sai da apresentação. Marque abaixo para manter o slide de título, ou use “Escrever letra”.' });
         }
       }
       for (const marcador of cantos.keys()) {
@@ -139,15 +177,16 @@ export default function GerarMissa() {
       const canto = cantos.get(marcador);
       return {
         marcador,
+        canto,
         slides: canto ? slidesDoCanto(canto) : [],
-        noArquivo: !!canto,
+        noArquivo: cantosDoArquivo.has(marcador),
         noRito: noRito ? noRito.has(marcador) : null,
         padrao: marcador === ACLAMACAO && aclamacaoPadraoUsada,
       };
     });
     const temErro = apontamentos.some((a) => a.gravidade === 'erro');
     return { apontamentos, itens, temErro };
-  }, [leitura, titulosRito, docxFile]);
+  }, [leitura, titulosRito, cantosDoArquivo]);
 
   const alternar = (marcador) => {
     setOcultos((prev) => {
@@ -158,6 +197,43 @@ export default function GerarMissa() {
     });
   };
 
+  const editar = (item) => {
+    if (!edicoes.has(item.marcador)) {
+      setEdicoes((prev) => new Map(prev).set(item.marcador, blocosParaLinhas(item.canto?.blocos ?? [])));
+    }
+    setEditando((prev) => new Set(prev).add(item.marcador));
+  };
+
+  const concluirEdicao = (marcador) => {
+    setEditando((prev) => {
+      const novo = new Set(prev);
+      novo.delete(marcador);
+      return novo;
+    });
+  };
+
+  const desfazerEdicao = (marcador) => {
+    setEdicoes((prev) => {
+      const novo = new Map(prev);
+      novo.delete(marcador);
+      return novo;
+    });
+    concluirEdicao(marcador);
+  };
+
+  const mudarLetra = (marcador, linhas) => {
+    const tinhaLetra = linhasParaBlocos(edicoes.get(marcador) ?? []).length > 0;
+    setEdicoes((prev) => new Map(prev).set(marcador, linhas));
+    // Canto que estava sem letra (e por isso desmarcado) passa a entrar ao ganhar letra
+    if (!tinhaLetra && linhasParaBlocos(linhas).length) {
+      setOcultos((prev) => {
+        const novo = new Set(prev);
+        novo.delete(marcador);
+        return novo;
+      });
+    }
+  };
+
   const escolherDocx = (e) => {
     const f = e.target.files?.[0] ?? null;
     setError(null);
@@ -166,11 +242,22 @@ export default function GerarMissa() {
     if (f) setNomeSaida(nomeBase(f));
   };
 
+  const baixarDocx = async () => {
+    setError(null);
+    try {
+      const cantos = MARCADORES.map((m) => cantosDoArquivo.get(m)).filter((c) => c?.blocos.length);
+      const arquivo = await gerarDocxPadronizado(cantos);
+      downloadFile(new Blob([arquivo], { type: DOCX_MIME }), `${nomeBase(docxFile)}_padronizado.docx`);
+    } catch (err) {
+      setError('Erro ao gravar o DOCX: ' + err.message);
+    }
+  };
+
   const handleGerar = async (e) => {
     e.preventDefault();
     setLog([]);
     setError(null);
-    if (!docxFile) return setError('Selecione o arquivo de cantos padronizado (.docx).');
+    if (!docxFile) return setError('Selecione o arquivo de cantos (.docx).');
     if (!ritoFile) return setError('Selecione o modelo da missa (.pptx).');
     if (!analise || analise.temErro) return setError('Corrija os erros do arquivo antes de gerar.');
 
@@ -198,6 +285,7 @@ export default function GerarMissa() {
   const totalSlides = analise
     ? analise.itens.filter((i) => i.noRito !== false && !ocultos.has(i.marcador)).reduce((acc, i) => acc + i.slides.length, 0)
     : 0;
+  const alterado = leitura && (leitura.correcoes.length > 0 || edicoes.size > 0);
 
   return (
     <div className="gm-container">
@@ -206,9 +294,9 @@ export default function GerarMissa() {
           <h2>Arquivos</h2>
           <div className="gm-arquivos">
             <label className="gm-arquivo">
-              <span className="gm-arquivo-rotulo">Cantos padronizados (.docx)</span>
+              <span className="gm-arquivo-rotulo">Cantos da missa (.docx)</span>
               <input type="file" accept=".docx" onChange={escolherDocx} disabled={loading} />
-              <span className="gm-arquivo-nome">{docxFile ? `✓ ${docxFile.name}` : 'Selecionar arquivo _padronizado.docx'}</span>
+              <span className="gm-arquivo-nome">{docxFile ? `✓ ${docxFile.name}` : 'Selecionar arquivo .docx'}</span>
             </label>
             <label className="gm-arquivo">
               <span className="gm-arquivo-rotulo">Modelo da missa — rito (.pptx)</span>
@@ -222,7 +310,17 @@ export default function GerarMissa() {
         {analise && (
           <section className="gm-card">
             <h2>Conferência do arquivo</h2>
-            <Conferencia apontamentos={analise.apontamentos} />
+            <Conferencia apontamentos={analise.apontamentos} correcoes={leitura.correcoes} />
+            <div className="gm-baixar-docx">
+              <button type="button" className="btn-secundario" onClick={baixarDocx} disabled={loading || analise.temErro || !cantosDoArquivo.size}>
+                Baixar .docx padronizado
+              </button>
+              <span>
+                {alterado
+                  ? 'Guarde o arquivo com as correções e edições, para usar de novo sem refazê-las.'
+                  : 'O arquivo já está no padrão; o .docx baixado traz a mesma letra.'}
+              </span>
+            </div>
           </section>
         )}
 
@@ -233,23 +331,29 @@ export default function GerarMissa() {
               <span>{totalSlides} slide(s) de letra</span>
             </div>
             <p className="gm-ajuda">
-              Cada quadro é um slide (até dois versos; refrão em negrito). A letra entra no lugar do slide de título do canto.
+              Cada quadro é um slide (até dois versos, ou quatro versos curtos; refrão em negrito). A letra entra no lugar do slide de título do canto.
               {titulosRito && ' Desmarque os cantos que não serão cantados: o slide de título sai da apresentação.'}
-              {' '}Para mudar a letra ou a divisão, corrija o arquivo no Word e selecione-o de novo.
+              {' '}Para mudar a letra ou a divisão, use “Editar letra”.
             </p>
             <div className="gm-cantos">
               {analise.itens.map((item) => {
                 const marcavel = item.noRito === true;
                 const incluido = marcavel && !ocultos.has(item.marcador);
+                const emEdicao = editando.has(item.marcador);
+                const editado = edicoes.has(item.marcador);
                 const status = item.noRito === false
                   ? 'não está no modelo — não entra'
                   : !item.slides.length
                     ? (incluido ? 'sem letra no arquivo — fica só o título' : 'sem letra no arquivo — o título sai')
                     : item.padrao
                       ? 'texto padrão (não está no arquivo)'
-                      : `${item.slides.length} slide(s)`;
+                      : `${item.slides.length} slide(s)${editado ? ' · editado' : ''}`;
                 return (
-                  <details key={item.marcador} className={`gm-canto ${titulosRito && !incluido ? 'gm-canto-fora' : ''}`} open={incluido && item.slides.length > 0}>
+                  <details
+                    key={item.marcador}
+                    className={`gm-canto ${titulosRito && !incluido ? 'gm-canto-fora' : ''}`}
+                    open={emEdicao || (incluido && item.slides.length > 0)}
+                  >
                     <summary>
                       {marcavel && (
                         <input
@@ -264,6 +368,27 @@ export default function GerarMissa() {
                       <span className="gm-canto-titulo">{item.marcador}</span>
                       <span className="gm-canto-status">{status}</span>
                     </summary>
+                    <div className="gm-canto-acoes">
+                      {emEdicao ? (
+                        <button type="button" className="btn-link" onClick={() => concluirEdicao(item.marcador)}>Concluir edição</button>
+                      ) : (
+                        <button type="button" className="btn-link" onClick={() => editar(item)} disabled={loading}>
+                          {item.slides.length ? 'Editar letra' : 'Escrever letra'}
+                        </button>
+                      )}
+                      {editado && (
+                        <button type="button" className="btn-link" onClick={() => desfazerEdicao(item.marcador)} disabled={loading}>
+                          Desfazer alterações
+                        </button>
+                      )}
+                    </div>
+                    {emEdicao && (
+                      <EditorLetra
+                        linhas={edicoes.get(item.marcador)}
+                        onChange={(linhas) => mudarLetra(item.marcador, linhas)}
+                        disabled={loading}
+                      />
+                    )}
                     {item.slides.length > 0 && <PreviaSlides slides={item.slides} />}
                   </details>
                 );
