@@ -58,7 +58,7 @@ export default function Ajuda() {
         <ul>
           <li><strong>No .docx:</strong> escreva o marcador sozinho na linha. Variações como “Canto de Comunhão” são corrigidas automaticamente.</li>
           <li><strong>No .pptx:</strong> o slide de título deve ter só o marcador, em maiúsculas. Pode faltar o acento.</li>
-          <li><strong>Vela:</strong> no .pptx, o slide pode ter ACENDER A VELA ou COROA DO ADVENTO. No .docx, “Coroa do Advento” também é aceito.</li>
+          <li><strong>Vela:</strong> no .pptx, o slide pode ter ACENDER A VELA, COROA DO ADVENTO ou CANTO VELA DO ADVENTO. No .docx, “Coroa do Advento” e “Canto vela do advento” também são aceitos.</li>
           <li><strong>Marcador desconhecido:</strong> é lido como um verso do canto anterior. Confira a prévia.</li>
         </ul>
       </section>

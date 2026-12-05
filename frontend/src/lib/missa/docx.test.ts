@@ -24,6 +24,7 @@ describe('marcadorSugerido (marcador escrito fora do padrão)', () => {
     ['Acender a vela', 'ACENDER A VELA'],
     ['Ascender a vela: Luz de Cristo', 'ACENDER A VELA'],
     ['Coroa do Advento', 'ACENDER A VELA'],
+    ['Canto vela do advento', 'ACENDER A VELA'],
     ['Oferendas', 'CANTO DO OFERTÓRIO'],
     ['Canto Extra 1', 'CANTO EXTRA 1'],
     ['Extra 5 - Ave Maria', 'CANTO EXTRA 5'],

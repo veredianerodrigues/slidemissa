@@ -34,7 +34,7 @@ const KEYWORDS_MAP: [Marcador, string[]][] = [
   ['CANTO SANTO', ['santo', 'hosana']],
   ['CANTO DE COMUNHÃO', ['comunhao', 'comunhão', 'hino de comunhão']],
   ['CANTO FINAL', ['final', 'saida', 'saída', 'envio', 'despedida', 'canto final']],
-  ['ACENDER A VELA', ['acender a vela', 'ascender a vela', 'coroa do advento']],
+  ['ACENDER A VELA', ['acender a vela', 'ascender a vela', 'coroa do advento', 'vela do advento']],
   ['CANTO EXTRA 1', ['extra 1']],
   ['CANTO EXTRA 2', ['extra 2']],
   ['CANTO EXTRA 3', ['extra 3']],
@@ -47,7 +47,7 @@ const KEYWORDS_MAP: [Marcador, string[]][] = [
  * canto. A grafia antiga continua valendo para os modelos já prontos.
  */
 export const TITULOS_ALTERNATIVOS: Partial<Record<Marcador, string[]>> = {
-  'ACENDER A VELA': ['COROA DO ADVENTO', 'ASCENDER A VELA'],
+  'ACENDER A VELA': ['COROA DO ADVENTO', 'CANTO VELA DO ADVENTO', 'ASCENDER A VELA'],
 };
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
