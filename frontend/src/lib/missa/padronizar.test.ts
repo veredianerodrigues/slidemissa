@@ -70,6 +70,17 @@ describe('padronizar', () => {
     ]);
   });
 
+  it('correção de marcador, espaços duplos e repetição fica oculta; as outras aparecem', () => {
+    const { correcoes } = padronizar(doc('Entrada\n\nEu  venho\nIde em paz 2x\n1. Senhor  2x\nRefrão:'));
+    expect(correcoes.map((c) => [c.mensagem, !!c.oculta])).toEqual([
+      ['Marcador escrito fora do padrão.', true],
+      ['Verso corrigido: espaços duplos.', true],
+      ['Verso corrigido: repetição.', true],
+      ['Verso corrigido: numeração ou rótulo.', false],
+      ['Rótulo retirado.', false],
+    ]);
+  });
+
   it('arquivo já no padrão não tem correções', () => {
     expect(padronizar(doc('CANTO FINAL\n\nIde em paz (2x)\n\n* Aleluia')).correcoes).toEqual([]);
   });

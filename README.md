@@ -26,7 +26,7 @@ Tudo roda no navegador: os arquivos não são enviados a nenhum servidor.
 
 Cada canto começa com um marcador idêntico ao título do slide no modelo:
 
-`CANTO DE ENTRADA`, `ASCENDER A VELA` (opcional), `CANTO DO ATO PENITENCIAL`, `CANTO DO GLÓRIA`, `CANTO DE ACLAMAÇÃO`, `CANTO DO OFERTÓRIO`, `CANTO SANTO`, `CANTO DE COMUNHÃO`, `CANTO FINAL`.
+`CANTO DE ENTRADA`, `ACENDER A VELA` (opcional; no modelo, também `COROA DO ADVENTO`), `CANTO DO ATO PENITENCIAL`, `CANTO DO GLÓRIA`, `CANTO DE ACLAMAÇÃO`, `CANTO DO OFERTÓRIO`, `CANTO SANTO`, `CANTO DE COMUNHÃO`, `CANTO FINAL`.
 
 Opcionais, sem lugar fixo: `CANTO EXTRA 1`, `CANTO EXTRA 2`, `CANTO EXTRA 3`, `CANTO EXTRA 4`, `CANTO EXTRA 5`.
 

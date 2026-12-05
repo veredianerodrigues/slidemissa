@@ -21,8 +21,10 @@ describe('marcadorSugerido (marcador escrito fora do padrão)', () => {
     ['Hino de louvor', 'CANTO DO GLÓRIA'],
     ['SANTO', 'CANTO SANTO'],
     ['Final', 'CANTO FINAL'],
-    ['Acender a vela', 'ASCENDER A VELA'],
-    ['Ascender a vela: Luz de Cristo', 'ASCENDER A VELA'],
+    ['Acender a vela', 'ACENDER A VELA'],
+    ['Ascender a vela: Luz de Cristo', 'ACENDER A VELA'],
+    ['Coroa do Advento', 'ACENDER A VELA'],
+    ['Oferendas', 'CANTO DO OFERTÓRIO'],
     ['Canto Extra 1', 'CANTO EXTRA 1'],
     ['Extra 5 - Ave Maria', 'CANTO EXTRA 5'],
   ])('"%s" → %s', (linha, esperado) => {

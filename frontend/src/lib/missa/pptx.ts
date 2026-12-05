@@ -7,7 +7,7 @@
 // refrão em negrito e estrofe normal. Os slides fixos mantêm a ordem do modelo.
 
 import JSZip from 'jszip';
-import { MARCADORES, type Marcador } from './docx';
+import { MARCADORES, TITULOS_ALTERNATIVOS, type Marcador } from './docx';
 import type { Slide } from './cantos';
 
 const NS = {
@@ -165,7 +165,9 @@ function textoDoSlide(slide: Document): string {
  */
 const comparavel = (s: string) => s.normalize('NFD').replace(/\p{Mn}/gu, '').replace(/\s+/g, ' ').trim();
 
-const MARCADOR_POR_TEXTO = new Map<string, Marcador>(MARCADORES.map((m) => [comparavel(m), m]));
+const MARCADOR_POR_TEXTO = new Map<string, Marcador>(
+  MARCADORES.flatMap((m) => [m, ...(TITULOS_ALTERNATIVOS[m] ?? [])].map((t) => [comparavel(t), m] as const)),
+);
 
 /** Marcador do slide, se o texto dele for o de um marcador em maiúsculas (acentos e espaços são tolerados). */
 function marcadorDoSlide(slide: Document): Marcador | null {

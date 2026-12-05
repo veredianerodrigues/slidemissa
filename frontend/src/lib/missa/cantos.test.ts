@@ -11,14 +11,14 @@ const textos = (slides: { texto: string; bold: boolean }[][]) =>
 
 describe('ordenarMarcadores', () => {
   it('mantém a ordem do arquivo, inclusive a dos extras', () => {
-    const arquivo = ['CANTO DE ENTRADA', 'CANTO EXTRA 1', 'ASCENDER A VELA', 'CANTO FINAL'] as const;
+    const arquivo = ['CANTO DE ENTRADA', 'CANTO EXTRA 1', 'ACENDER A VELA', 'CANTO FINAL'] as const;
     expect(ordenarMarcadores(arquivo, arquivo, [])).toEqual([...arquivo]);
   });
 
   it('canto escrito na prévia entra no lugar dele na missa', () => {
     const arquivo = ['CANTO DE ENTRADA', 'CANTO DO ATO PENITENCIAL'] as const;
-    expect(ordenarMarcadores(['CANTO DO ATO PENITENCIAL', 'ASCENDER A VELA', 'CANTO DE ENTRADA'], arquivo, []))
-      .toEqual(['CANTO DE ENTRADA', 'ASCENDER A VELA', 'CANTO DO ATO PENITENCIAL']);
+    expect(ordenarMarcadores(['CANTO DO ATO PENITENCIAL', 'ACENDER A VELA', 'CANTO DE ENTRADA'], arquivo, []))
+      .toEqual(['CANTO DE ENTRADA', 'ACENDER A VELA', 'CANTO DO ATO PENITENCIAL']);
   });
 
   it('a ordem do modelo decide o lugar do canto escrito na prévia', () => {
@@ -32,7 +32,7 @@ describe('ordenarMarcadores', () => {
 });
 
 describe('lerCantos', () => {
-  it.each(['ASCENDER A VELA', ...[1, 2, 3, 4, 5].map((n) => `CANTO EXTRA ${n}`)])('%s é um canto, separado do anterior', (marcador) => {
+  it.each(['ACENDER A VELA', ...[1, 2, 3, 4, 5].map((n) => `CANTO EXTRA ${n}`)])('%s é um canto, separado do anterior', (marcador) => {
     const { cantos, apontamentos } = lerCantos(doc(`CANTO DE ENTRADA
 
 Eu venho

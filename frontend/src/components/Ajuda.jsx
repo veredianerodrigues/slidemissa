@@ -58,7 +58,7 @@ export default function Ajuda() {
         <ul>
           <li><strong>No .docx:</strong> escreva o marcador sozinho na linha. Variações como “Canto de Comunhão” são corrigidas automaticamente.</li>
           <li><strong>No .pptx:</strong> o slide de título deve ter só o marcador, em maiúsculas. Pode faltar o acento.</li>
-          <li><strong>Atenção à grafia:</strong> no .pptx, use ASCENDER A VELA, com “SC”. ACENDER A VELA não é reconhecido.</li>
+          <li><strong>Vela:</strong> no .pptx, o slide pode ter ACENDER A VELA ou COROA DO ADVENTO. No .docx, “Coroa do Advento” também é aceito.</li>
           <li><strong>Marcador desconhecido:</strong> é lido como um verso do canto anterior. Confira a prévia.</li>
         </ul>
       </section>
@@ -79,12 +79,13 @@ export default function Ajuda() {
       <section>
         <h3>Correções automáticas</h3>
         <ul>
-          <li>Marcador escrito fora do padrão. Esta correção não aparece na lista da página.</li>
+          <li>Marcador escrito fora do padrão.</li>
           <li>Cordeiro de Deus: é retirado com a letra, até o próximo marcador.</li>
           <li>Espaços duplos e tabulação.</li>
           <li>Numeração e rótulos no início do verso, como “1.” e “Refrão:”.</li>
           <li>Repetição: “2x” vira “(2x)” e “bis” vira “(Bis)”.</li>
         </ul>
+        <p>As correções de marcador, espaços e repetição são feitas sem aparecer na lista da página.</p>
         <p>Seu arquivo original não muda. Use “Baixar .docx padronizado” para guardar as correções e edições.</p>
       </section>
 

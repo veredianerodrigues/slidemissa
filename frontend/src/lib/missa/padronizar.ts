@@ -15,9 +15,12 @@ export interface Correcao {
   de: string;
   /** Texto corrigido (null = retirado). */
   para: string | null;
+  /** Corrigida sem aparecer na lista da página. */
+  oculta?: boolean;
 }
 
-export const MSG_MARCADOR_CORRIGIDO = 'Marcador escrito fora do padrão.';
+/** Motivos corrigidos sem aparecer na lista da página. */
+const MOTIVOS_OCULTOS = new Set(['espaços duplos', 'repetição']);
 
 const chave = (s: string) => normalizar(s).replace(/\s+/g, ' ').trim();
 const MARCADOR_POR_CHAVE = new Map<string, Marcador>(MARCADORES.map((m) => [chave(m), m]));
@@ -80,7 +83,7 @@ export function padronizar(paragrafos: Paragrafo[]): { paragrafos: Paragrafo[]; 
       }
       const marcador = ehMarcador(unica) ? unica : marcadorCorrigido(unica);
       if (marcador) {
-        if (marcador !== unica) correcoes.push({ canto: marcador, mensagem: MSG_MARCADOR_CORRIGIDO, de: unica, para: marcador });
+        if (marcador !== unica) correcoes.push({ canto: marcador, mensagem: 'Marcador escrito fora do padrão.', de: unica, para: marcador, oculta: true });
         out.push({ linhas: [marcador], bold: p.bold });
         atual = marcador;
         noCordeiro = false;
@@ -97,11 +100,13 @@ export function padronizar(paragrafos: Paragrafo[]): { paragrafos: Paragrafo[]; 
     for (const linha of p.linhas) {
       const { texto, motivos } = padronizarVerso(linha);
       if (motivos.length) {
+        const visiveis = motivos.filter((m) => !MOTIVOS_OCULTOS.has(m));
         correcoes.push({
           canto: atual,
-          mensagem: texto ? `Verso corrigido: ${motivos.join(', ')}.` : 'Rótulo retirado.',
+          mensagem: texto ? `Verso corrigido: ${(visiveis.length ? visiveis : motivos).join(', ')}.` : 'Rótulo retirado.',
           de: linha,
           para: texto || null,
+          ...(texto && !visiveis.length && { oculta: true }),
         });
       }
       if (texto) linhas.push(texto);

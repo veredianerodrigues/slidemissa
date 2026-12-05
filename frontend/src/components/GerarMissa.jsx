@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { extrairParagrafos } from '../lib/missa/docx';
 import { aclamacaoPadrao, blocosParaLinhas, conferirCanto, lerCantos, linhasParaBlocos, MSG_SEM_LINHA_EM_BRANCO, ordenarMarcadores, slidesDoCanto } from '../lib/missa/cantos';
-import { gerarDocxPadronizado, MSG_MARCADOR_CORRIGIDO, padronizar } from '../lib/missa/padronizar';
+import { gerarDocxPadronizado, padronizar } from '../lib/missa/padronizar';
 import { gerarApresentacao, listarTitulosDoRito } from '../lib/missa/pptx';
 import { downloadFile } from '../hooks/download';
 import EditorLetra from './EditorLetra';
@@ -28,14 +28,13 @@ function PreviaSlides({ slides }) {
   );
 }
 
-/** Continuam sendo conferidas/corrigidas, mas não aparecem na página. */
-const MENSAGENS_OCULTAS = new Set([MSG_SEM_LINHA_EM_BRANCO, MSG_MARCADOR_CORRIGIDO]);
-const visivel = ({ mensagem }) => !MENSAGENS_OCULTAS.has(mensagem);
+/** Aviso que continua sendo conferido, mas não aparece na página. */
+const visivel = ({ mensagem }) => mensagem !== MSG_SEM_LINHA_EM_BRANCO;
 
 function Conferencia({ apontamentos, correcoes }) {
   const erros = apontamentos.filter((a) => a.gravidade === 'erro');
   const avisos = apontamentos.filter((a) => a.gravidade === 'aviso' && visivel(a));
-  const correcoesVisiveis = correcoes.filter(visivel);
+  const correcoesVisiveis = correcoes.filter((c) => !c.oculta);
   const lista = (itens) => (
     <ul>
       {itens.map((a, i) => (

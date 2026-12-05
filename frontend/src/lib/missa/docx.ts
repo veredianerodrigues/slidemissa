@@ -7,7 +7,7 @@ import JSZip from 'jszip';
 /** Marcadores do padrão, na ordem da missa; os extras, sem lugar fixo, ficam no fim. Precisam ser idênticos aos títulos do modelo. */
 export const MARCADORES = [
   'CANTO DE ENTRADA',
-  'ASCENDER A VELA',
+  'ACENDER A VELA',
   'CANTO DO ATO PENITENCIAL',
   'CANTO DO GLÓRIA',
   'CANTO DE ACLAMAÇÃO',
@@ -30,17 +30,25 @@ const KEYWORDS_MAP: [Marcador, string[]][] = [
   ['CANTO DO ATO PENITENCIAL', ['penitencial', 'ato penitencial', 'canto penitencial']],
   ['CANTO DO GLÓRIA', ['gloria', 'glória', 'hino de louvor']],
   ['CANTO DE ACLAMAÇÃO', ['aclamacao', 'aclamação', 'evangelho']],
-  ['CANTO DO OFERTÓRIO', ['ofertorio', 'ofertório', 'ofertas', 'apresentacao das oferendas', 'apresentação das oferendas']],
+  ['CANTO DO OFERTÓRIO', ['ofertorio', 'ofertório', 'ofertas', 'oferendas', 'apresentacao das oferendas', 'apresentação das oferendas']],
   ['CANTO SANTO', ['santo', 'hosana']],
   ['CANTO DE COMUNHÃO', ['comunhao', 'comunhão', 'hino de comunhão']],
   ['CANTO FINAL', ['final', 'saida', 'saída', 'envio', 'despedida', 'canto final']],
-  ['ASCENDER A VELA', ['ascender a vela', 'acender a vela']],
+  ['ACENDER A VELA', ['acender a vela', 'ascender a vela', 'coroa do advento']],
   ['CANTO EXTRA 1', ['extra 1']],
   ['CANTO EXTRA 2', ['extra 2']],
   ['CANTO EXTRA 3', ['extra 3']],
   ['CANTO EXTRA 4', ['extra 4']],
   ['CANTO EXTRA 5', ['extra 5']],
 ];
+
+/**
+ * Outros títulos aceitos no slide do modelo (.pptx), em maiúsculas, para o mesmo
+ * canto. A grafia antiga continua valendo para os modelos já prontos.
+ */
+export const TITULOS_ALTERNATIVOS: Partial<Record<Marcador, string[]>> = {
+  'ACENDER A VELA': ['COROA DO ADVENTO', 'ASCENDER A VELA'],
+};
 
 const W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
 const PKG_RELS = 'http://schemas.openxmlformats.org/package/2006/relationships';
